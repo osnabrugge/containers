@@ -5,7 +5,7 @@ variable "APP" {
 }
 
 variable "VERSION" {
-  default = "0.15.1-homeops.2"
+  default = "0.16.0-homeops.1"
 }
 
 variable "SOURCE" {
