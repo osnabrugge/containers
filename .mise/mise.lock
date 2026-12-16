@@ -3,50 +3,50 @@
 lockfile_version = 4
 
 [[tools.gh]]
-version = "2.106.1"
+version = "2.107.0"
 backend = "aqua:cli/cli"
-specifiers = ["2.106.1"]
+specifiers = ["2.107.0"]
 
 [tools.gh."platforms.linux-arm64"]
-checksum = "sha256:b661012cb007e5bb27ddc95946c1a4280d266f93af0c99cae7623b7480b72024"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690890"
+checksum = "sha256:2aa49071b5cc4665ae6f3af7d513f874fa9a648daf0aa4107f0630444ffbca1f"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862566910"
 provenance = "github-attestations"
 
 [tools.gh."platforms.linux-x64"]
-checksum = "sha256:1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690864"
+checksum = "sha256:3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862566893"
 provenance = "github-attestations"
 
 [tools.gh."platforms.macos-arm64"]
-checksum = "sha256:629e8b6ea3d0e915091e65ef6477515c839885eba7c188383dc8773702c746d1"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_arm64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690947"
+checksum = "sha256:91e143fc21df77ec3130b7e68711f71075dd6aae330296f25fc8819a2f574fbe"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_macOS_arm64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862567001"
 provenance = "github-attestations"
 
 [[tools."github:immanuwell/dockerfile-roast"]]
-version = "1.8.0"
+version = "1.9.0"
 backend = "github:immanuwell/dockerfile-roast"
-specifiers = ["1.8.0"]
+specifiers = ["1.9.0"]
 
 [tools."github:immanuwell/dockerfile-roast"."platforms.linux-arm64"]
-checksum = "sha256:b16811c7668947d422a025d6f225538f2d870d01b42480efc8a9df3be3c5f9af"
+checksum = "sha256:3faf6695f5f9f3923290b98ff114ab0f1ad274e58ea3136dde59451cc159be41"
 checksum_source = "mise-versions"
-url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.8.0/droast-linux-arm64"
-url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/805750153"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.9.0/droast-linux-arm64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/870276987"
 
 [tools."github:immanuwell/dockerfile-roast"."platforms.linux-x64"]
-checksum = "sha256:2ec95f1b296d28fc4d6f0e17143ececc51f4622fe72fa7f6b74dfd1ac5a435e1"
+checksum = "sha256:0bc75a11d1b26a6fcd6848546b390ef2ae30efa49ee47a30702c27da529bd130"
 checksum_source = "mise-versions"
-url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.8.0/droast-linux-x86_64"
-url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/805750156"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.9.0/droast-linux-x86_64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/870276991"
 
 [tools."github:immanuwell/dockerfile-roast"."platforms.macos-arm64"]
-checksum = "sha256:abdf125cd5b806b68c6b35736654c621fc766d7f9e2efc2044ae058c7ea07b8b"
+checksum = "sha256:cbbaf539326840cab120de8291f0528c36c729a15325c98401aaeb62fc262a5d"
 checksum_source = "mise-versions"
-url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.8.0/droast-macos-arm64"
-url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/805750135"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.9.0/droast-macos-arm64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/870276992"
 
 [[tools."github:oxc-project/oxc"]]
 version = "0.82.0"
@@ -76,21 +76,21 @@ url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/84507652
 provenance = "github-attestations"
 
 [[tools.go]]
-version = "1.27.4"
+version = "1.27.5"
 backend = "core:go"
-specifiers = ["1.27.4"]
+specifiers = ["1.27.5"]
 
 [tools.go."platforms.linux-arm64"]
-checksum = "sha256:3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92"
-url = "https://dl.google.com/go/go1.27.4.linux-arm64.tar.gz"
+checksum = "sha256:6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb"
+url = "https://dl.google.com/go/go1.27.5.linux-arm64.tar.gz"
 
 [tools.go."platforms.linux-x64"]
-checksum = "sha256:7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
-url = "https://dl.google.com/go/go1.27.4.linux-amd64.tar.gz"
+checksum = "sha256:174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+url = "https://dl.google.com/go/go1.27.5.linux-amd64.tar.gz"
 
 [tools.go."platforms.macos-arm64"]
-checksum = "sha256:91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4"
-url = "https://dl.google.com/go/go1.27.4.darwin-arm64.tar.gz"
+checksum = "sha256:fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0"
+url = "https://dl.google.com/go/go1.27.5.darwin-arm64.tar.gz"
 
 [[tools.jq]]
 version = "1.8.2"
