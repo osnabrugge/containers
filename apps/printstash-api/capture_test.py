@@ -1,3 +1,5 @@
+import errno
+import stat
 import tempfile
 import unittest
 from contextlib import contextmanager
@@ -17,7 +19,8 @@ from app.db.models import (
     InboxSourceKind,
     User,
 )
-from app.modules.ingestion import inbox, scratch_windows, staging_leases
+from app.modules.ingestion import scratch_windows, staging_leases
+from app.modules.ingestion.inbox import jobs, resolution
 
 
 class QuarantineTests(unittest.TestCase):
@@ -32,7 +35,7 @@ class QuarantineTests(unittest.TestCase):
                 info = source.stat()
 
                 self.assertTrue(
-                    staging_leases._quarantine_owned_file(
+                    staging_leases.quarantine_owned_file(
                         source,
                         receipt_id="owned-receipt",
                         device=info.st_dev,
@@ -42,26 +45,28 @@ class QuarantineTests(unittest.TestCase):
                     )
                 )
                 self.assertFalse(source.exists())
+                quarantine = parent / ".printstash-staging-quarantine"
+                self.assertFalse(quarantine.exists())
 
-    def test_unsafe_quarantine_modes_leave_owned_bytes_untouched(self):
-        for mode in (0o750, 0o770, 0o1700, 0o4700):
-            with self.subTest(mode=oct(mode)), tempfile.TemporaryDirectory() as root:
-                source = Path(root) / "owned"
-                source.write_bytes(b"preserve these bytes")
-                info = source.stat()
-                quarantine = Path(root) / ".printstash-staging-quarantine"
-                quarantine.mkdir()
-                quarantine.chmod(mode)
+    def test_quarantine_that_cannot_be_made_private_leaves_bytes_untouched(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "owned"
+            source.write_bytes(b"preserve these bytes")
+            info = source.stat()
+            quarantine = Path(root) / ".printstash-staging-quarantine"
+            quarantine.mkdir()
+            quarantine.chmod(0o770)
 
+            with patch("os.fchmod", side_effect=PermissionError(errno.EPERM, "chmod failed")):
                 self.assertFalse(
-                    staging_leases._quarantine_owned_file(
+                    staging_leases.quarantine_owned_file(
                         source,
                         receipt_id="owned-receipt",
                         device=info.st_dev,
                         inode=info.st_ino,
                     )
                 )
-                self.assertEqual(source.read_bytes(), b"preserve these bytes")
+            self.assertEqual(source.read_bytes(), b"preserve these bytes")
 
 
 class CaptureLifecycleTests(unittest.TestCase):
@@ -121,7 +126,7 @@ class CaptureLifecycleTests(unittest.TestCase):
 
     def test_pending_source_preserves_url_and_legacy_capture_resolution(self):
         with Session(self.engine) as session:
-            pending = inbox.ResolveSource().pending(
+            pending = jobs.ResolveSource().pending(
                 session, now=utcnow(), limit=20
             )
         self.assertEqual(
@@ -130,11 +135,11 @@ class CaptureLifecycleTests(unittest.TestCase):
         )
 
     def test_stale_resolver_cannot_claim_unfinalized_slot_captures(self):
-        with patch.object(inbox, "get_session_factory", return_value=self):
+        with patch.object(resolution, "get_session_factory", return_value=self):
             for item_id in self.capture_ids:
                 with self.subTest(item_id=item_id):
                     self.assertEqual(
-                        inbox._begin_resolve(item_id), (False, None, None)
+                        resolution._begin_resolve(item_id), (False, None, None)
                     )
                     with Session(self.engine) as session:
                         self.assertEqual(
@@ -143,8 +148,8 @@ class CaptureLifecycleTests(unittest.TestCase):
                         )
 
     def test_ordinary_url_resolver_still_claims_its_work(self):
-        with patch.object(inbox, "get_session_factory", return_value=self):
-            started, source_url, owner_id = inbox._begin_resolve(self.url_id)
+        with patch.object(resolution, "get_session_factory", return_value=self):
+            started, source_url, owner_id = resolution._begin_resolve(self.url_id)
         self.assertTrue(started)
         self.assertEqual(source_url, "https://example.com/model.stl")
         self.assertIsNotNone(owner_id)
@@ -165,9 +170,10 @@ class CaptureLifecycleTests(unittest.TestCase):
                     ) as window:
                         directory = window.directory
                         self.assertTrue(directory.is_dir())
+                        self.assertEqual(stat.S_IMODE(directory.parent.stat().st_mode), 0o700)
                     self.assertFalse(directory.exists())
 
-    def test_unsafe_import_scratch_parent_preserves_existing_bytes(self):
+    def test_scratch_parent_that_cannot_be_made_private_preserves_bytes(self):
         with tempfile.TemporaryDirectory() as root:
             incoming = Path(root)
             parent = incoming / "scratch-windows"
@@ -175,9 +181,11 @@ class CaptureLifecycleTests(unittest.TestCase):
             parent.chmod(0o750)
             sentinel = parent / "foreign"
             sentinel.write_bytes(b"do not touch")
-            with patch.object(
-                scratch_windows, "settings", SimpleNamespace(incoming_dir=incoming)
-            ), self.assertRaises(scratch_windows.WindowCleanupError):
+            with (
+                patch.object(scratch_windows, "settings", SimpleNamespace(incoming_dir=incoming)),
+                patch("os.fchmod", side_effect=PermissionError(errno.EPERM, "chmod failed")),
+                self.assertRaises(scratch_windows.WindowCleanupError),
+            ):
                 scratch_windows.create_window(
                     kind=scratch_windows.WindowKind.LOCAL_COPY,
                     max_bytes=4096,

@@ -5,6 +5,17 @@
   customManagers: [
     {
       customType: "regex",
+      description: "Update the pinned PrintStash API base",
+      managerFilePatterns: ["apps/printstash-api/docker-bake.hcl"],
+      matchStrings: [
+        'default = "ghcr.io/xiao-villamor/printstash-api:(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)@(?<currentDigest>sha256:[a-f0-9]{64})"',
+      ],
+      depNameTemplate: "ghcr.io/xiao-villamor/printstash-api",
+      datasourceTemplate: "docker",
+      versioningTemplate: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+    },
+    {
+      customType: "regex",
       description: "Process Annotations in Docker Bake",
       managerFilePatterns: ["/(^|/)docker-bake\\.hcl$/"],
       matchStrings: [
@@ -62,6 +73,13 @@
       matchFileNames: ["**/docker-bake.hcl"],
       automerge: true,
       ignoreTests: false,
+    },
+    {
+      description: "Review PrintStash API releases and license changes before publishing",
+      matchFileNames: ["apps/printstash-api/docker-bake.hcl"],
+      matchPackageNames: ["ghcr.io/xiao-villamor/printstash-api"],
+      pinDigests: true,
+      automerge: false,
     },
     {
       description: [

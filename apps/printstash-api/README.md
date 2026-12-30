@@ -1,26 +1,22 @@
-# PrintStash API capture fixes
+# PrintStash API
 
-This image extends the exact upstream v0.16.0 API image. It preserves the
-upstream runtime and applies a narrow Kubernetes permission fix:
+`docker-bake.hcl` pins the upstream API tag and digest and derives the downstream
+`X.Y.Z-homeops.1` tag. Renovate updates that single pin. The image factory in
+[container-images](https://github.com/osnabrugge/container-images/actions/workflows/printstash-api.yaml)
+builds the merged recipe, runs its capture tests, and requires the matching
+upstream frontend tag before publishing.
 
-- Permit an inherited setgid bit on otherwise owner-only quarantine and import
-  scratch directories. Kubernetes `fsGroup` creates mode `2700`; access must
-  still be `0700`. Inode, marker, lock, symlink and atomic-quarantine checks
-  remain intact.
+Upstream v0.18.0 now restricts inherited directory permissions to `0700` and
+refuses to proceed if it cannot do so. The previous downstream setgid patch is
+no longer needed. The capture tests still cover inherited `fsGroup` permissions,
+failure to make quarantine private, and slot-backed captures staying out of URL
+resolution until finalization. The browser extension's deadline is independent.
 
-Upstream v0.16.0 already keeps slot-backed browser captures out of URL
-resolution until explicit finalization, including stale queued resolver jobs.
-The native SQLite regression tests retain that check without patching it again.
+Build and test with `mise run local-build printstash-api`. Tests use isolated
+data, not the live installation. The v0.18.0 upgrade migrates the application
+database and DBOS engine; see the [upstream upgrade guide](https://github.com/xiao-villamor/PrintStash/blob/v0.18.0/UPGRADE.md)
+before deploying it.
 
-The browser extension's separate upload deadline is not changed by this image.
-The patch adds no database migration or storage-provider change. Upstream
-v0.16.0 does upgrade the application database and DBOS engine; verify a backup
-and stop all old API and worker processes before upgrading a real installation.
-
-Run the app's normal container tests with `TEST_IMAGE` pointing to the built
-image. They exercise real staging cleanup and isolated native SQLite resolver
-queries, without production data or additional runtime test dependencies.
-
-The upstream application is AGPL-3.0. Its source is
-[xiao-villamor/PrintStash v0.16.0](https://github.com/xiao-villamor/PrintStash/tree/v0.16.0);
-the complete downstream changes are in `capture.patch` beside this recipe.
+The upstream runtime is not modified. The image includes the release's Elastic
+License 2.0 at `/usr/share/licenses/printstash/LICENSE`. The build verifies the
+license checksum; review any licensing change before updating it.

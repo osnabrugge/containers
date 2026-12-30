@@ -2,6 +2,7 @@ package main
 
 import (
 	_ "embed"
+	"os"
 	"testing"
 
 	helpers "github.com/home-operations/containers/tests"
@@ -11,7 +12,10 @@ import (
 var captureTests string
 
 func Test(t *testing.T) {
-	image := helpers.GetTestImage("ghcr.io/osnabrugge/printstash-api:0.16.0-homeops.1")
+	image := os.Getenv("TEST_IMAGE")
+	if image == "" {
+		t.Fatal("TEST_IMAGE must refer to the freshly built PrintStash API image")
+	}
 	helpers.RequireCommandSucceeds(t, image, &helpers.ContainerConfig{
 		Env: map[string]string{"VAULT_DATA_ROOT": "/tmp/printstash-capture-test"},
 	}, "/app/.venv/bin/python", "-c", captureTests)
