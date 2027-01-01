@@ -5,7 +5,7 @@ variable "APP" {
 }
 
 variable "UPSTREAM" {
-  default = "ghcr.io/xiao-villamor/printstash-api:v0.18.0@sha256:26f577bf271390bf336a4923fc9ba3f674c6a3d1dc160a2f12fb439dddca70ef"
+  default = "ghcr.io/xiao-villamor/printstash-api:v0.19.0@sha256:3cb5cb4cebc090520875ea50b4fbe2f363a370e7e92564b4afa9f5de87cec2e8"
 }
 
 variable "UPSTREAM_TAG" {
